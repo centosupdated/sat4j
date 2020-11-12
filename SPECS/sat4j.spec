@@ -3,7 +3,7 @@
 
 Name:           sat4j
 Version:        2.3.5
-Release:        17%{?dist}
+Release:        19%{?dist}
 Summary:        A library of SAT solvers written in Java
 
 License:        EPL-1.0 or LGPLv2
@@ -11,7 +11,8 @@ URL:            http://www.sat4j.org/
 # Created by sh sat4j-fetch.sh
 Source0:        sat4j-%{version}.tar.xz
 Source1:        sat4j-fetch.sh
-Patch0:         sat4j-classpath.patch
+
+Patch0:         0001-Fix-runtime-classpath-and-minimum-BREE.patch
 
 BuildRequires:  ant
 BuildRequires:  javapackages-local
@@ -26,11 +27,12 @@ without worrying about the details.
 
 %prep
 %setup -q -n sat4j-%{version}
-%patch0
+%patch0 -p1
 
 %build
+export ANT_OPTS="-Dfile.encoding=iso-8859-1"
 ant -Dbuild.compiler=modern -Drelease=%{version} \
- -Dtarget=1.5 -DBUILD_DATE=%{build_date} p2 
+ -Dtarget=1.8 -Dsource=1.8 -DBUILD_DATE=%{build_date} p2
 
 %mvn_artifact "org.ow2.sat4j:org.ow2.sat4j.core::%{version}" dist/%{version}/org.sat4j.core.jar
 %mvn_artifact "org.ow2.sat4j:org.ow2.sat4j.pb::%{version}" dist/%{version}/org.sat4j.pb.jar
@@ -44,6 +46,12 @@ ant -Dbuild.compiler=modern -Drelease=%{version} \
 # No %%doc files as the about.html is in the jar
 
 %changelog
+* Sat Jul 11 2020 Jiri Vanek <jvanek@redhat.com> - 2.3.5-19
+- Rebuilt for JDK-11, see https://fedoraproject.org/wiki/Changes/Java11
+
+* Thu Jun 18 2020 Mat Booth <mat.booth@redhat.com> - 2.3.5-18
+- Allow building on Java 11
+
 * Thu Jan 30 2020 Fedora Release Engineering <releng@fedoraproject.org> - 2.3.5-17
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_32_Mass_Rebuild
 
